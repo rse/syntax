@@ -39,7 +39,7 @@ Highlight.registerLanguage("yaml",       require("highlight.js/lib/languages/yam
 Highlight.registerLanguage("ini",        require("highlight.js/lib/languages/ini"))
 
 /*  load language support (Programming Languages)  */
-Highlight.registerLanguage("c-like",     require("highlight.js/lib/languages/c-like"))
+Highlight.registerLanguage("c",          require("highlight.js/lib/languages/c"))
 Highlight.registerLanguage("cpp",        require("highlight.js/lib/languages/cpp"))
 Highlight.registerLanguage("objectivec", require("highlight.js/lib/languages/objectivec"))
 Highlight.registerLanguage("swift",      require("highlight.js/lib/languages/swift"))
@@ -236,7 +236,10 @@ class Syntax {
         else if (this[CONFIG].language instanceof Array)
             result = Highlight.highlightAuto(this[PLAINTEXT], this[CONFIG].language)
         else
-            result = Highlight.highlight(this[CONFIG].language, this[PLAINTEXT], true)
+            result = Highlight.highlight(this[PLAINTEXT], {
+                language: this[CONFIG].language,
+                ignoreIllegals: true
+            })
 
         /*  pass 2: parse XML/HTML to determine highlighting positions  */
         let pos = 0
@@ -253,7 +256,7 @@ class Syntax {
             if (   typeof type === "string"
                 && type.match(/^highlight-redux-(?:keyword|literal|comment)$/) !== null) {
                 type = type.replace(/^highlight-redux-/, "")
-                stack.push({ type: type, tag: node.name, pos: pos, take: true })
+                stack.push({ type, tag: node.name, pos, take: true })
             }
             else
                 stack.push({ take: false, tag: node.name })
